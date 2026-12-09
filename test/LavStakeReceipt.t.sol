@@ -301,8 +301,6 @@ contract LavStakeReceiptTest is Test {
         );
     }
 
-
-    /// 13. the collection card answers before the first mint, and it names the chain it lives on
     /// 13. the collection door is shut on purpose: the renderer carries one function, tokenURI, so the
     /// receipt forwards into a call that does not exist on it and the call reverts. Nothing reads that door:
     /// the card of an individual receipt is tokenURI(uint256), which goes through cardOf and never through it.
@@ -310,6 +308,9 @@ contract LavStakeReceiptTest is Test {
         vm.expectRevert();
         receipt.contractURI();
     }
+
+    /// 14. a holder who withdrew the body but left the stream unclaimed can still close: the dust is
+    /// harvested and swept inside close, so it never blocks the burn
     function testStreamDustDoesNotBlockTheBurn() public {
         (uint256 tokenId, address account) = _deposit(alice, AMOUNT);
         vm.warp(block.timestamp + 7 days);
