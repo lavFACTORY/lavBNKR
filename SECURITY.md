@@ -1,0 +1,116 @@
+# Security
+
+## Reporting a vulnerability
+
+Please report privately, not in a public issue.
+
+- **GitHub private vulnerability reporting** is the preferred channel: on the repository page, Security, then
+  Report a vulnerability. It opens a private thread and keeps the report with the code.
+- **Email:** `security@lavfactory.xyz` (replace with the address you monitor, or delete this line if the GitHub
+  form is the only channel you want to offer).
+
+Please include what you can of: the affected contract and address, the function or code path, a description of
+the impact on user funds or on the position, and a reproduction (a fork test, a `cast` call, or a transaction
+hash). A failing test against this repository's suite is the fastest thing to act on.
+
+What to expect: an acknowledgement within **72 hours**, an assessment with a fix plan or a decision within
+**10 days**, and credit in the fix commit or release notes if you want it. Please give us **90 days** before
+publishing, or until a fix is live, whichever comes first.
+
+## Safe harbour
+
+Research and testing in good faith are welcome and we will not pursue legal action for it. Two conditions, and
+they are the usual ones: do not touch other people's funds, and do not degrade the service.
+
+Specifically do not: test against mainnet with funds that are not yours, attempt denial of service against
+public RPC endpoints or the site, use social engineering or phishing against the team or holders, or access
+data that is not yours. Working on a fork of Base, or against the deployed contracts with your own tokens, is
+exactly the right way to do it.
+
+## In scope
+
+| target | address | status |
+| --- | --- | --- |
+| `LavStakeReceipt` | `0xdf6225086120de3Ae6a690Ec6d199bD22EF835A2` | verified on Base, exact match, 2026-12-09 |
+| `LavStakeReceiptDescriptor` | `0xa24E96fe0Dfa1271Ef5C0b1D3c967b909760e9a7` | verified on Base, exact match, 2026-12-09 |
+| this repository, `src/` and `test/` | | MIT |
+
+Both contracts are deployed on Base, chain id 8453.
+
+The most valuable findings are anything that lets one party move, drain, freeze or duplicate another party's
+position, mint or burn a receipt without authorization, take control of a token bound account, or break the
+rule that a position follows the holder of its receipt.
+
+## Out of scope
+
+- **The renderer's source is not in this repository.** It is a separate contract, it is UNLICENSED and all
+  rights reserved, and its source is published on the explorer for reading only. Reports about how the card
+  renders are welcome, but nothing there can move a position: metadata is display.
+- **Third-party code:** the BNKR staking contract, the ERC-6551 registry and account implementation, and the
+  OpenZeppelin contracts. Report those upstream. If the receipt integrates with them in a way that loses funds,
+  that integration is in scope.
+- **Gas and display limits:** the renderer caps its outbound reads at 50 000 gas, so a hostile or expensive
+  token can make the card render as art 0 or fall back to a default. That is intended, and it cannot affect a
+  position.
+- The website, the documentation, public RPC providers, and the explorer itself.
+
+## What this contract can and cannot do
+
+The receipt holds no user funds of its own. A deposit stakes the tokens from the receipt's own ERC-6551
+account, and the position is keyed by that account, which is why selling the receipt moves the position and
+nothing else. Outbound calls exist in exactly one place, all of them made by the account and only inside a
+user-initiated flow:
+
+| when | the account calls |
+| --- | --- |
+| `deposit` | `approve` on the token, then `stake` on the staking contract, then `setClaimOperator` |
+| `claimFor` | `getRewardFor` |
+| `close` | `withdraw`, then `getReward`, then `transfer` of the swept balance to the holder |
+
+`claimFor` is permissionless by design: anyone may pay the gas, and the tokens still land in the account, never
+with the caller.
+
+## Owner powers, in full
+
+The owner comes from OpenZeppelin `Ownable`, set to the deployer at construction. On the deployed contract that
+is `0x5eA99D1d3CecA20AFeE46ca892Fbbd983cE47977`; confirm it with `owner()` on the explorer. What the owner can
+do:
+
+| power | effect |
+| --- | --- |
+| `setDescriptor(address)` | points the receipt's metadata at another renderer |
+| `freezeDescriptor()` | makes the current renderer permanent, one way, with no unfreeze |
+| `transferOwnership(address)` | hands ownership to another non-zero address |
+| `renounceOwnership()` | reverts: OpenZeppelin v5 rejects the zero address, so ownership cannot be renounced |
+
+That is the whole list. There are no other owner-only functions.
+
+What the owner cannot do: mint a receipt without depositing, burn somebody's receipt, move or withdraw a
+position, sweep a token bound account, change the staking contract or the registry, pause deposits, or upgrade
+anything. The contract is not a proxy, has no implementation slot, and its source contains no `delegatecall`,
+no `selfdestruct` and no inline assembly at all. After `freezeDescriptor()` the owner's powers over the
+contract amount to ownership itself and nothing else.
+
+## Known and intended behaviour
+
+These are documented on purpose, so they are not reported as findings:
+
+- `contractURI()` reverts. It forwards to `collectionURI(address)` on the renderer, which carries one function
+  only, `tokenURI(address,uint256)`. Collection metadata is not wanted, so the collection page stays empty.
+  The card of an individual receipt goes through `tokenURI(uint256)` and `cardOf`, never through that door.
+- `receiptPalette(uint256)` answers 0 for every token, which is art 0, Gold. A second art would be a change in
+  the collection, not in the renderer.
+- A receipt cannot be transferred to the receipt itself: `transferFrom` and `safeTransferFrom` revert with
+  `ReceiptCannotReturn`. This keeps a live position off an owner that answers `execute` for nobody.
+- `close` reverts with `StillStaked` until the position's 48 hour cooldown has passed, and the exit is started
+  by the holder talking to the account directly, not through the receipt.
+- The ERC-1271 signature window is open only during a deposit and shut otherwise: `isValidSignature` answers
+  `0xffffffff` outside it. The receipt is not a general purpose signer.
+- Every figure on the card is read from the staking contract at the moment the card is asked for, so a
+  marketplace shows a snapshot, and the ramp keeps running after it.
+
+## Not an audit
+
+The verification on BaseScan proves that the source in this repository is the source of the deployed bytecode,
+byte for byte. That is a statement about identity, not about safety, and no third-party audit has been
+published for these contracts. Treat the code as reviewed and verified, not as audited.
