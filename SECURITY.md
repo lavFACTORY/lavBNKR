@@ -48,8 +48,8 @@ rule that a position follows the holder of its receipt.
 - **Third-party code:** the BNKR staking contract, the ERC-6551 registry and account implementation, and the
   OpenZeppelin contracts. Report those upstream. If the receipt integrates with them in a way that loses funds,
   that integration is in scope.
-  lavFACTORY is not affiliated with Bankr: the staking contract is not ours to change, patch or pause, and a
-  report about it belongs to them.
+  lavFACTORY is an independent project and is not affiliated with Bankr: the staking contract is not ours to
+  change, patch or pause, and a report about it belongs to them.
 - **Gas and display limits:** the renderer caps its outbound reads at 50 000 gas, so a hostile or expensive
   token can make the card render as art 0 or fall back to a default. That is intended, and it cannot affect a
   position.
