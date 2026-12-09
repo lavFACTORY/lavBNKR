@@ -12,6 +12,20 @@ lavBNKR is the BNKR branch of lavNFT, the Liquid Account Vault NFT standard. Eve
 | creation | 12 137 bytes, before the constructor arguments |
 | licence | MIT for this repository. The renderer is a separate contract, see Licences. |
 
+## Not affiliated with Bankr
+
+lavFACTORY is an independent project. It is not affiliated with, endorsed by, sponsored by or connected to
+Bankr, the team behind BNKR, or any of their affiliates, and nothing in this repository has been reviewed,
+approved or audited by them.
+
+BNKR and Bankr are that project's names and belong to it. They appear here only to say which token and
+which staking contract this receipt works with: the receipt stakes into the staking contract Bankr already
+deployed on Base at `0x88470240FF0663Faefa68B1D7621b472DdD9584A`, and the position is counted by that
+contract, not by anything in this repository. Calling it is an ordinary on-chain call to a public contract.
+There is no partnership, no privileged access and no integration beyond that call.
+
+If Bankr asks us to remove or reword anything here, we will do it.
+
 ## What is in here
 
 | file | what |
