@@ -7,11 +7,14 @@ solc_version = "0.8.24"
 optimizer = true
 optimizer_runs = 200
 evm_version = "shanghai"
-# no bytecode hash and no CBOR, matching the rest of the project
+# no bytecode hash and no CBOR, so nothing is appended to the runtime: the deployed receipt is 10878 bytes
+# of runtime and 12137 bytes of creation code, and its tail is code, not metadata. A hand built standard
+# input has to say appendCBOR false as well, otherwise solc appends 13 bytes and the verification fails.
 cbor_metadata = false
 bytecode_hash = "none"
-# the repository builds through the IR pipeline, and the renderer standard input carries the same flag,
-# so the two artifacts should not come from different profiles.
+# The receipt builds through the IR pipeline. The renderer is a separate contract, built with cancun and an
+# ipfs metadata hash, so the two artifacts do NOT come from one profile: receipt shanghai with no metadata
+# at all, renderer cancun with an ipfs hash.
 via_ir = true
 # Base is an OP stack chain, and on a recent block the installed forge can answer
 # "Missing operator fee scalar for isthmus L1 Block" while it emulates the L1 fee model. That is a
