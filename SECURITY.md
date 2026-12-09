@@ -6,8 +6,7 @@ Please report privately, not in a public issue.
 
 - **GitHub private vulnerability reporting** is the preferred channel: on the repository page, Security, then
   Report a vulnerability. It opens a private thread and keeps the report with the code.
-- **Email:** `security@lavfactory.xyz` (replace with the address you monitor, or delete this line if the GitHub
-  form is the only channel you want to offer).
+- **Email:** `security@lavfactory.xyz`.
 
 Please include what you can of: the affected contract and address, the function or code path, a description of
 the impact on user funds or on the position, and a reproduction (a fork test, a `cast` call, or a transaction
