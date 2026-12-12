@@ -104,20 +104,9 @@ One external function, `tokenURI(address,uint256)`, selector `0xe9dc6375`. It is
 
 `contractURI()` on the receipt forwards to `collectionURI(address)` on the renderer, and the renderer carries one function only, so that call reverts. The collection page of this receipt answers nothing, by design. Nothing reads that door: the card of an individual receipt is `tokenURI(uint256)`, which goes through `cardOf` and never through `contractURI`.
 
-## Genesis receipts and provenance
+## On-chain verification
 
-The collection is `lavBNKR Receipt`, an ERC-721. The first four receipts were minted during the December 2026 launch, and one of them, #3, was closed and burned as a full exit test. This is a chronicle of those four, written once: the collection stays open, so a later mint adds to it without changing anything below.
-
-| receipt | minted | in | state |
-| --- | --- | --- | --- |
-| #1 | block 67304901, 2026-12-07 13:49:15 | 100 BNKR | open |
-| #2 | block 67352246, 2026-12-07 16:27:04 | 1,000 BNKR | open |
-| #3 | block 67444985, 2026-12-07 21:36:12 | 9,130.098848925335339806 BNKR | closed and burned at block 69504961, 2026-12-12 16:02:47 |
-| #4 | block 67710543, 2026-12-08 12:21:24 | 40,000 BNKR | open |
-
-Where the BNKR came from: one swap through the 1inch router at block 67304070 bought 50,230.098848925335339806 BNKR for 0.0063 ETH. The four deposits above sum to exactly that figure, to the wei, so the first four receipts are the whole of that purchase and no part of it was left idle.
-
-The walkthrough of receipt #3, from its mint to its burn, with block numbers and the arithmetic checked to the wei, is in `docs/verification.md`.
+The full lifecycle of receipt #3, from mint and stake to cooldown, claim, dust withdrawal, sweep and burn, with all transaction blocks and arithmetic checked to the exact wei, is documented in [`docs/verification.md`](docs/verification.md).
 
 ## Licences
 
