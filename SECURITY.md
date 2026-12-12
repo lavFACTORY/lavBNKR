@@ -31,14 +31,13 @@ exactly the right way to do it.
 | target | address | status |
 | --- | --- | --- |
 | `LavStakeReceipt` | `0xdf6225086120de3Ae6a690Ec6d199bD22EF835A2` | verified on Base, exact match, 2026-12-09 |
-| `LavStakeReceiptDescriptor` | `0xa24E96fe0Dfa1271Ef5C0b1D3c967b909760e9a7` | verified on Base, exact match, 2026-12-09 |
+| `LavStakeReceiptDescriptor`, in use | `0x1Fa4f2320C463bfAFB3f698C504FA41F36BbC874` | the renderer the receipt points at today; read it back with `descriptor()` on the receipt |
+| `LavStakeReceiptDescriptor`, at deployment | `0xa24E96fe0Dfa1271Ef5C0b1D3c967b909760e9a7` | verified on Base, exact match, 2026-12-09; still live, no longer pointed at |
 | this repository, `src/` and `test/` | | MIT |
 
-Both contracts are deployed on Base, chain id 8453.
+All of them are deployed on Base, chain id 8453.
 
-The most valuable findings are anything that lets one party move, drain, freeze or duplicate another party's
-position, mint or burn a receipt without authorization, take control of a token bound account, or break the
-rule that a position follows the holder of its receipt.
+Two descriptors rather than one, because the renderer address is a constructor argument and the owner can move it. This receipt was deployed with `0xa24E96fe0Dfa1271Ef5C0b1D3c967b909760e9a7` and moved to `0x1Fa4f2320C463bfAFB3f698C504FA41F36BbC874` on 2026-12-10: `setDescriptor(address)` is public in transaction `0x5d50ca5195e750168f244781d02ac1c98d128fb615eaba03a7b5ce37d48af93c`, block 68619150, and the new descriptor was deployed two minutes earlier at block 68618552. Both contracts are in scope, since the old one is still deployed and a report about it is still a report about code this project ships.
 
 ## Out of scope
 
@@ -71,6 +70,10 @@ user-initiated flow:
 `claimFor` is permissionless by design: anyone may pay the gas, and the tokens still land in the account, never
 with the caller.
 
+The same three flows are written out with block numbers in `docs/verification.md`, including the one place a
+holder sees the split: a claim lands on the account, and the transfer to the wallet is a separate call the
+holder makes.
+
 ## Owner powers, in full
 
 The owner comes from OpenZeppelin `Ownable`, set to the deployer at construction. On the deployed contract that
@@ -84,7 +87,7 @@ do:
 | `transferOwnership(address)` | hands ownership to another non-zero address |
 | `renounceOwnership()` | reverts: OpenZeppelin v5 rejects the zero address, so ownership cannot be renounced |
 
-That is the whole list. There are no other owner-only functions.
+That is the whole list. There are no other owner-only functions. `setDescriptor` is the one that has been used on the deployed receipt, on 2026-12-10, and `freezeDescriptor()` has not been called, so the current renderer can still be moved.
 
 What the owner cannot do: mint a receipt without depositing, burn somebody's receipt, move or withdraw a
 position, sweep a token bound account, change the staking contract or the registry, pause deposits, or upgrade

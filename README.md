@@ -1,4 +1,4 @@
-# lavBNKR · Liquid Staking Receipt
+# lavBNKR - Liquid Staking Receipt
 
 lavBNKR is the BNKR branch of lavNFT, the Liquid Account Vault NFT standard. Every deposit mints an ERC-721 receipt, and the staked position lives in that receipt's own ERC-6551 account, so the position travels with the token.
 
@@ -11,6 +11,8 @@ lavBNKR is the BNKR branch of lavNFT, the Liquid Account Vault NFT standard. Eve
 | runtime | 10 878 bytes of the 24 576 cap |
 | creation | 12 137 bytes, before the constructor arguments |
 | licence | MIT for this repository. The renderer is a separate contract, see Licences. |
+
+Two renderer addresses appear in this file and they are not a copy of each other. The constructor was given the deploy-time renderer, `0xa24E96fe0Dfa1271Ef5C0b1D3c967b909760e9a7`, and the table above names the renderer the receipt points at today, which is what `descriptor()` on the receipt returns. The switch is public: `setDescriptor(address)` was called on the receipt on 2026-12-10, in transaction `0x5d50ca5195e750168f244781d02ac1c98d128fb615eaba03a7b5ce37d48af93c`, block 68619150, two minutes after the new descriptor was deployed at block 68618552.
 
 ## Not affiliated with Bankr
 
@@ -35,6 +37,7 @@ integration beyond standard on-chain calls.
 | `src/interfaces/` | the five interfaces it talks to: IERC20, IBnkrStaking, IERC6551, IDescriptor, ILavStakeReceiptCard |
 | `foundry.toml` | the build profile, so the settings travel with the source |
 | `test/` | the suite, forked against Base |
+| `docs/verification.md` | the on-chain walkthrough of receipt #3, from mint to burn, with block numbers |
 
 ## Entry points
 
@@ -91,7 +94,7 @@ Constructor arguments, 128 bytes, in this order:
 1. the BNKR token on Base
 2. the BNKR staking pool
 3. the ERC-6551 account implementation, that is the account logic itself. Never the ERC-1967 proxy in front of it: through the proxy the inner hop reads an empty slot in the clone's storage and delegates into `address(0)`. It is also a one shot decision, because the implementation is part of every account address.
-4. the renderer
+4. the renderer, as it was at deployment. This is the `0xa24E96fe0Dfa1271Ef5C0b1D3c967b909760e9a7` address from the note at the top, and it is not the renderer in use today: `setDescriptor(address)` moved the receipt to the current one on 2026-12-10, block 68619150.
 
 A flattened source verifies as well as this tree, because the profile writes no metadata: nothing in the artifact refers back to the file layout. The compiler settings still have to match, because they change the code itself.
 
@@ -100,6 +103,21 @@ A flattened source verifies as well as this tree, because the profile writes no 
 One external function, `tokenURI(address,uint256)`, selector `0xe9dc6375`. It is a sibling of the vault renderer: the same style block, the same canonical mark, the same card geometry, the same formatters, so the two cards read as one family. Its profile differs from the receipt's: `evmVersion: "cancun"` and `bytecodeHash: "ipfs"`.
 
 `contractURI()` on the receipt forwards to `collectionURI(address)` on the renderer, and the renderer carries one function only, so that call reverts. The collection page of this receipt answers nothing, by design. Nothing reads that door: the card of an individual receipt is `tokenURI(uint256)`, which goes through `cardOf` and never through `contractURI`.
+
+## Genesis receipts and provenance
+
+The collection is `lavBNKR Receipt`, an ERC-721. The first four receipts were minted during the December 2026 launch, and one of them, #3, was closed and burned as a full exit test. This is a chronicle of those four, written once: the collection stays open, so a later mint adds to it without changing anything below.
+
+| receipt | minted | in | state |
+| --- | --- | --- | --- |
+| #1 | block 67304901, 2026-12-07 13:49:15 | 100 BNKR | open |
+| #2 | block 67352246, 2026-12-07 16:27:04 | 1,000 BNKR | open |
+| #3 | block 67444985, 2026-12-07 21:36:12 | 9,130.098848925335339806 BNKR | closed and burned at block 69504961, 2026-12-12 16:02:47 |
+| #4 | block 67710543, 2026-12-08 12:21:24 | 40,000 BNKR | open |
+
+Where the BNKR came from: one swap through the 1inch router at block 67304070 bought 50,230.098848925335339806 BNKR for 0.0063 ETH. The four deposits above sum to exactly that figure, to the wei, so the first four receipts are the whole of that purchase and no part of it was left idle.
+
+The walkthrough of receipt #3, from its mint to its burn, with block numbers and the arithmetic checked to the wei, is in `docs/verification.md`.
 
 ## Licences
 
