@@ -120,11 +120,28 @@ specific renderer, which is why both addresses are listed in `SECURITY.md` rathe
    is what makes `Close` 23 seconds after the withdrawal.
 4. Gas was paid by the wallet on every step, in ETH, about 0.00000985 ETH in total. Nothing was sponsored.
 
-## Only one of the four receipts was closed
+## Only one of the four receipts was closed, and one was given away
 
 Four receipts were minted (blocks 67304901, 67352246, 67444985 and 67710543) and exactly one was burned
 (block 69504961). The other three hold 41,100 BNKR of principal between them, and no withdrawal for them
 appears in the wallet export. Anything written about "the position" should say which receipt it means.
+
+One of those three changed hands. Receipt #4, the 40,000 BNKR one, was given away on 2026-12-12 and
+delivered in transaction `0x7a863174c9bf424592f7493f74baa24e17898376fceaddee502a62272531e08f` at
+block 69521280, 16:57:11, method `Safe Transfer From`, from the wallet to
+`0xe97E0a58bCfb2209eAFC8b0cfADA7F5EF4cEEDB9`. Three things about that transaction:
+
+* it is a plain ERC-721 transfer, not an exit: no `requestUnstake`, no cooldown, no `close`. The receipt was
+  minted at block 67710543 and moved four days later
+* the position did not move with the keys, it moved with the token. The ERC-6551 account, the staked body, the
+  points ramp and the unclaimed stream stay where they were, and after the transfer they answer to the new
+  owner. The account is derived from the receipt, so its address does not change
+* the ramp was not restarted. Card snapshots taken either side of the handover read 2 of 365 days of ramp
+  before and 5 of 365 after, with the points boost at 1.01x in both, so a timer that had already run kept
+  running. Those two readings come from the card, not from the transaction data
+
+The wallet keeps #1 and #2, 100 and 1,000 BNKR, and the staking contract still accounts for all three
+unclosed positions.
 
 ## What the exports do not show
 
