@@ -38,6 +38,7 @@ integration beyond standard on-chain calls.
 | `foundry.toml` | the build profile, so the settings travel with the source |
 | `test/` | the suite, forked against Base |
 | `docs/verification.md` | the on-chain walkthrough of receipt #3, from mint to burn, with block numbers |
+| `docs/SECURITY-REVIEW.md` | an internal engineering review of this contract's own logic, with the block evidence, and an explicit note that it is not an independent audit |
 
 ## Entry points
 

@@ -118,3 +118,6 @@ These are documented on purpose, so they are not reported as findings:
 The verification on BaseScan proves that the source in this repository is the source of the deployed bytecode,
 byte for byte. That is a statement about identity, not about safety, and no third-party audit has been
 published for these contracts. Treat the code as reviewed and verified, not as audited.
+
+`docs/SECURITY-REVIEW.md` is an internal engineering review by this team, with the block evidence behind each
+claim. It is not a third-party audit either, and it does not change the sentence above.
