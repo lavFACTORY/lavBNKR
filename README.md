@@ -117,7 +117,7 @@ The collection is `lavBNKR Receipt`, an ERC-721. The first four receipts were mi
 
 Where the BNKR came from: one swap through the 1inch router at block 67304070 bought 50,230.098848925335339806 BNKR for 0.0063 ETH. The four deposits above sum to exactly that figure, to the wei, so the first four receipts are the whole of that purchase and no part of it was left idle.
 
-The walkthrough of receipt #3, from its mint to its burn, with block numbers and the arithmetic checked to the wei, is in `docs/verification.md`.
+The walkthrough of receipt #3, from its mint to its burn, with block numbers and the arithmetic checked to the wei, is in [docs/verification.md](docs/verification.md).
 
 ## Licences
 

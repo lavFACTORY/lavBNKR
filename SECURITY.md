@@ -70,9 +70,9 @@ user-initiated flow:
 `claimFor` is permissionless by design: anyone may pay the gas, and the tokens still land in the account, never
 with the caller.
 
-The same three flows are written out with block numbers in `docs/verification.md`, including the one place a
-holder sees the split: a claim lands on the account, and the transfer to the wallet is a separate call the
-holder makes.
+The same three flows are written out with block numbers in
+[docs/verification.md](docs/verification.md), including the one place a holder sees the split: a
+claim lands on the account, and the transfer to the wallet is a separate call the holder makes.
 
 ## Owner powers, in full
 
