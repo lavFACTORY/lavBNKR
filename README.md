@@ -2,6 +2,17 @@
 
 lavBNKR is the BNKR branch of lavNFT, the Liquid Account Vault NFT standard. Every deposit mints an ERC-721 receipt, and the staked position lives in that receipt's own ERC-6551 account, so the position travels with the token.
 
+<p align="center">
+  <img src="assets/receipt-preview.svg" alt="lavBNKR receipt #4 drawn as an on-chain SVG card: 40,000 BNKR staked principal, a 1.01x points boost, 126.88 BNKR of stream earned, and the ERC-6551 account that holds the position" width="440">
+</p>
+
+Receipt #4, drawn by the renderer. `tokenURI(uint256)` on the receipt returns the metadata as a JSON
+data URI, and its `image` field is this SVG: the mark, the ramp bar, the account box and every figure on
+it are assembled on chain at read time, from the receipt and the staking contract, with no server, no
+image host and no off-chain file. The card stamps the moment it was read, so the file in `assets/` is a
+single snapshot of a moving position: ask for the same receipt again and the same card comes back with
+the stream and the stamp advanced.
+
 | | |
 | --- | --- |
 | receipt | `0xdf6225086120de3Ae6a690Ec6d199bD22EF835A2` |
