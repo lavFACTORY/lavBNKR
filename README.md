@@ -31,9 +31,9 @@ lavFACTORY is an independent project. It is not affiliated with, endorsed by, sp
 Bankr, the team behind BNKR, or any of their affiliates, and nothing in this repository has been reviewed,
 approved or audited by them.
 
-BNKR and Bankr are that project's names and belong to it. They appear here only to state which token and
-which staking contract this receipt works with. The receipt is community-driven infrastructure built by active
-ecosystem participants to provide secondary liquidity and flexibility for BNKR stakers.
+BNKR and Bankr are that project's names and belong to it. They appear here only to state which token and which
+staking contract this receipt works with. The receipt is community-driven infrastructure built by lavFACTORY
+contributors to provide secondary liquidity and flexibility for BNKR stakers.
 
 The receipt stakes into the public staking contract deployed on Base at `0x88470240FF0663Faefa68B1D7621b472DdD9584A`.
 The position is accounted for by that contract, not by anything in this repository. Calling it is an ordinary
