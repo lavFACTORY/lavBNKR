@@ -7,9 +7,9 @@ lavBNKR is the BNKR branch of lavNFT, the Liquid Account Vault NFT standard. Eve
 </p>
 
 Receipt #4, drawn by the renderer. `tokenURI(uint256)` on the receipt returns the metadata as a JSON
-data URI, and its `image` field is this SVG: the mark, the ramp bar, the account box and every figure on
-it are assembled on chain at read time, from the receipt and the staking contract, with no server, no
-image host and no off-chain file. The card stamps the moment it was read, so the file in `assets/` is a
+data URI whose `image` field holds this card: the mark, the ramp bar, the account box and every figure
+on it are assembled on chain at read time, from the receipt and the staking contract, with no server, no
+image host and no off-chain file. The card stamps the moment it was read, so the preview above is a
 single snapshot of a moving position: ask for the same receipt again and the same card comes back with
 the stream and the stamp advanced.
 
