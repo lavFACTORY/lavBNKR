@@ -116,6 +116,31 @@ One external function, `tokenURI(address,uint256)`, selector `0xe9dc6375`. It is
 
 `contractURI()` on the receipt forwards to `collectionURI(address)` on the renderer, and the renderer carries one function only, so that call reverts. The collection page of this receipt answers nothing, by design. Nothing reads that door: the card of an individual receipt is `tokenURI(uint256)`, which goes through `cardOf` and never through `contractURI`.
 
+## The card's states
+
+The slot at the top right of the card carries the state of the position, and the renderer's own `_status` picks it in this order of precedence:
+
+| what the position is doing | what the card prints |
+| --- | --- |
+| the body is withdrawable and waiting for the close | `READY TO CLOSE` |
+| a request has been sent and the body is still locked in the 48 hour cooldown | `COOLING 48H` |
+| a year has been walked and the boost sits at its cap | `CAPPED AT 2.00x` |
+| an ordinary open position | `RAMP n%` |
+
+The card is drawn from the position at the moment it is asked for, so that slot is what a marketplace renders while a receipt is on sale, and it is worth reading before a purchase rather than after one.
+
+Receipt #2 in this collection is the worked example: its card printed `COOLING 48H` with `STAKED PRINCIPAL 0.000 BNKR` while its body waited out the cooldown, and prints `READY TO CLOSE` now that the body is withdrawable, while receipt #4 prints `RAMP 1%` with 40,000 BNKR beside it. The same call answers both, today or at a past block:
+
+```sh
+cast call 0xdf6225086120de3Ae6a690Ec6d199bD22EF835A2 "tokenURI(uint256)(string)" 2 --rpc-url https://mainnet.base.org --block 70233992
+```
+
+Two properties go with that table. `STAKED PRINCIPAL` counts the staked body only, so a receipt whose body has left the staking position reads `0.000` there whatever the slot says, while the claimable stream line stays where it was, because yield does not follow the stake. And the card draws no timer: the queue that ends a cooldown lives in the staking contract, so the card says which of the four states the position is in and nothing about how much of a wait is left on it.
+
+A card that is drawn rather than stored brings one more thing with it, and it matters to anyone buying from a listing: marketplaces cache metadata and artwork, so what a buyer opens can be an older read than the chain.
+
+The `SNAPSHOT` line inside the card is the time of the read it shows, which is how the age of a listing is checked, and before a purchase the marketplace should be asked to re-read the metadata through its own refresh action. The call above needs no refresh: it goes to the receipt every time.
+
 ## Genesis receipts and provenance
 
 The collection is `lavBNKR Receipt`, an ERC-721. The first four receipts were minted during the December 2026 launch, and one of them, #3, was closed and burned as a full exit test. This is a chronicle of those four, written once: the collection stays open, so a later mint adds to it without changing anything below.
